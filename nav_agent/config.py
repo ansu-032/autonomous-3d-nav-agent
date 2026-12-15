@@ -60,18 +60,22 @@ def load_llm_config(project_root: Path | None = None) -> LLMConfig:
             timeout_s=timeout_s,
         )
 
-    if provider in {"openai", "openai_compatible"}:
-        base_url = os.environ.get(
-            "LLM_BASE_URL",
-            os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+    if provider in {"openai", "openai_compatible", "openai-compatible"}:
+        base_url = (
+            os.environ.get("LLM_BASE_URL")
+            or os.environ.get("OPENAI_BASE_URL")
+            or os.environ.get("OPENAI_API_BASE")
+            or "https://api.openai.com/v1"
         ).strip().rstrip("/")
-        model = os.environ.get(
-            "LLM_MODEL",
-            os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+        model = (
+            os.environ.get("LLM_MODEL")
+            or os.environ.get("OPENAI_MODEL")
+            or "gpt-4o-mini"
         ).strip()
-        api_key = os.environ.get(
-            "LLM_API_KEY",
-            os.environ.get("OPENAI_API_KEY", ""),
+        api_key = (
+            os.environ.get("LLM_API_KEY")
+            or os.environ.get("OPENAI_API_KEY")
+            or ""
         ).strip()
         return LLMConfig(
             provider="openai_compatible",

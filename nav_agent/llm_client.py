@@ -116,14 +116,11 @@ class LiveLLMClient:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> LLMResponse:
-        if not self.config.api_key:
-            raise ValueError("LLM_API_KEY (or OPENAI_API_KEY) is not set.")
-
-        url = f"{self.config.base_url}/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {self.config.api_key}",
-            "Content-Type": "application/json",
-        }
+        base = self.config.base_url.rstrip("/")
+        url = base if base.endswith("/chat/completions") else f"{base}/chat/completions"
+        headers = {"Content-Type": "application/json"}
+        if self.config.api_key:
+            headers["Authorization"] = f"Bearer {self.config.api_key}"
         payload = {
             "model": self.config.model,
             "messages": messages,

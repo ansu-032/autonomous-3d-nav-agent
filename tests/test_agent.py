@@ -555,6 +555,40 @@ class TestAgentAndCLI(unittest.TestCase):
             resp_ol = client_ol.chat([{"role": "user", "content": "hi"}], [])
             self.assertEqual(resp_ol.tool_calls[0].name, "check_feasibility")
 
+        # Verify empty LLM_BASE_URL falls back to OPENAI_BASE_URL, /chat/completions suffix is not doubled,
+        # and keyless local OpenAI-compatible URLs work cleanly.
+        seen_urls: list[str] = []
+        with mock.patch.dict(
+            os.environ,
+            {
+                "LLM_PROVIDER": "openai-compatible",
+                "LLM_BASE_URL": "",
+                "OPENAI_BASE_URL": "http://127.0.0.1:8000/v1/chat/completions",
+                "LLM_MODEL": "",
+                "OPENAI_MODEL": "local-model",
+                "LLM_API_KEY": "",
+                "OPENAI_API_KEY": "",
+            },
+            clear=False,
+        ):
+            cfg_local = load_llm_config()
+            self.assertEqual(cfg_local.provider, "openai_compatible")
+            self.assertEqual(cfg_local.model, "local-model")
+
+            def _capture(req: httpx.Request) -> httpx.Response:
+                seen_urls.append(str(req.url))
+                return httpx.Response(
+                    200,
+                    json={"choices": [{"message": {"content": "ok", "tool_calls": []}}]},
+                )
+
+            client_local = LiveLLMClient(
+                cfg_local, http_client=httpx.Client(transport=httpx.MockTransport(_capture))
+            )
+            resp_local = client_local.chat([{"role": "user", "content": "hi"}], [])
+            self.assertEqual(resp_local.content, "ok")
+            self.assertEqual(seen_urls, ["http://127.0.0.1:8000/v1/chat/completions"])
+
 
 if __name__ == "__main__":
     unittest.main()
