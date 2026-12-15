@@ -89,12 +89,26 @@ class LiveLLMClient:
             resp = self._client.post(
                 url, json=payload, headers=headers, timeout=self.config.timeout_s
             )
-            resp.raise_for_status()
+            try:
+                resp.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                raise httpx.HTTPStatusError(
+                    f"{exc} | body: {resp.text[:500]}",
+                    request=exc.request,
+                    response=exc.response,
+                ) from exc
             return resp.json()
 
         with httpx.Client(timeout=self.config.timeout_s) as client:
             resp = client.post(url, json=payload, headers=headers)
-            resp.raise_for_status()
+            try:
+                resp.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                raise httpx.HTTPStatusError(
+                    f"{exc} | body: {resp.text[:500]}",
+                    request=exc.request,
+                    response=exc.response,
+                ) from exc
             return resp.json()
 
     def _chat_openai_compatible(
