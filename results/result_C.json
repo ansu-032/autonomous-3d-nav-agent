@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "C",
+  "request": "Find three routes and recommend the shortest.",
+  "status": "infeasible",
+  "preference": "shortest",
+  "constraints_applied": {
+    "start": [
+      1,
+      5,
+      2
+    ],
+    "goal": [
+      9,
+      5,
+      2
+    ],
+    "max_altitude": 9,
+    "max_distance": 30,
+    "clearance": 0.5,
+    "obstacle_ids": [
+      "wall"
+    ]
+  },
+  "routes": [],
+  "recommended_route_id": null,
+  "attempts": 0,
+  "max_attempts": 12,
+  "explanation": "No feasible route could be found: the conservative voxel analysis proved that the wall obstacle, given the required 0.5\u202fm clearance, completely separates the start point [1,\u202f5,\u202f2] from the goal point [9,\u202f5,\u202f2]. Therefore any path respecting the current constraints (max altitude 9\u202fm, max distance 30\u202fm) would intersect the wall, making the problem proven infeasible.",
+  "shortfall": {
+    "kind": "proven",
+    "code": "WALL_SEPARATES_START_GOAL",
+    "reason": "Conservative voxel analysis (44x44x40) proves obstacles (wall) with 0.5 m clearance completely separate start [1.0, 5.0, 2.0] from goal [9.0, 5.0, 2.0] inside bounds and z <= 9.0 m."
+  }
+}
