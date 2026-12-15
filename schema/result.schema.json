@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vavetek:nav-agent-result:1.0",
+  "title": "Navigation agent result (schema_version 1.0)",
+  "description": "One result file per request. Extra fields are allowed (for example a trace); the fields below are mandatory.",
+  "type": "object",
+  "required": ["schema_version", "scene_id", "request", "status", "preference", "constraints_applied",
+               "routes", "recommended_route_id", "attempts", "max_attempts", "explanation"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "scene_id": { "type": "string", "minLength": 1 },
+    "request": { "type": "string", "description": "The natural-language request exactly as received." },
+    "status": { "enum": ["ok", "partial", "infeasible", "not_found", "error"] },
+    "preference": { "enum": ["shortest", "clearance", null] },
+    "constraints_applied": {
+      "description": "The constraints actually used for this request (after any change the user asked for). Null only when status is error.",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object",
+          "required": ["start", "goal", "max_altitude", "max_distance", "clearance", "obstacle_ids"],
+          "properties": {
+            "start": { "$ref": "#/$defs/point" },
+            "goal": { "$ref": "#/$defs/point" },
+            "max_altitude": { "type": "number" },
+            "max_distance": { "type": "number", "exclusiveMinimum": 0 },
+            "clearance": { "type": "number", "minimum": 0 },
+            "obstacle_ids": { "type": "array", "items": { "type": "string" } }
+          } }
+      ]
+    },
+    "routes": {
+      "description": "Only routes that passed validation. Sorted by rank; at most 3.",
+      "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/route" }
+    },
+    "recommended_route_id": { "type": ["string", "null"], "description": "The id of the rank-1 route, or null when routes is empty." },
+    "rejected_routes": {
+      "description": "Optional: candidate routes your validator rejected (useful evidence of self-correction).",
+      "type": "array",
+      "items": { "type": "object", "required": ["waypoints", "failed_checks"],
+        "properties": { "id": { "type": "string" },
+          "waypoints": { "$ref": "#/$defs/waypoints" },
+          "failed_checks": { "type": "array", "minItems": 1,
+            "items": { "enum": ["obstacle_clearance", "bounds", "altitude", "distance"] } } } }
+    },
+    "attempts": { "type": "integer", "minimum": 0, "maximum": 12,
+                  "description": "Planning attempts used for this request. One attempt = one call to your route generator followed by validation of what it returned." },
+    "max_attempts": { "const": 12 },
+    "shortfall": {
+      "description": "Required when status is partial, infeasible or not_found.",
+      "type": "object", "required": ["kind", "code", "reason"],
+      "properties": {
+        "kind": { "enum": ["proven", "budget_exhausted"],
+                  "description": "proven = you can justify that nothing more exists; budget_exhausted = you stopped after max_attempts." },
+        "code": { "enum": ["WALL_SEPARATES_START_GOAL", "START_OR_GOAL_INVALID", "DISTANCE_LIMIT",
+                           "FEWER_DISTINCT_ROUTES_EXIST", "SEARCH_BUDGET_EXHAUSTED", "OTHER"] },
+        "reason": { "type": "string", "minLength": 10 }
+      }
+    },
+    "error": {
+      "description": "Required when status is error.",
+      "type": "object", "required": ["code", "message"],
+      "properties": { "code": { "enum": ["MALFORMED_INPUT", "TOOL_FAILURE", "LLM_FAILURE", "OTHER"] },
+                      "message": { "type": "string", "minLength": 1 } }
+    },
+    "explanation": { "type": "string", "minLength": 1,
+                     "description": "Short recommendation or failure explanation that quotes the computed metrics." }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "ok" } } },
+      "then": { "properties": { "routes": { "minItems": 3, "maxItems": 3 }, "recommended_route_id": { "type": "string" } } } },
+    { "if": { "properties": { "status": { "const": "partial" } } },
+      "then": { "required": ["shortfall"], "properties": { "routes": { "minItems": 1, "maxItems": 2 }, "recommended_route_id": { "type": "string" } } } },
+    { "if": { "properties": { "status": { "const": "infeasible" } } },
+      "then": { "required": ["shortfall"], "properties": { "routes": { "maxItems": 0 }, "recommended_route_id": { "type": "null" },
+                "shortfall": { "properties": { "kind": { "const": "proven" } } } } } },
+    { "if": { "properties": { "status": { "const": "not_found" } } },
+      "then": { "required": ["shortfall"], "properties": { "routes": { "maxItems": 0 }, "recommended_route_id": { "type": "null" },
+                "shortfall": { "properties": { "kind": { "const": "budget_exhausted" } } } } } },
+    { "if": { "properties": { "status": { "const": "error" } } },
+      "then": { "required": ["error"], "properties": { "routes": { "maxItems": 0 }, "recommended_route_id": { "type": "null" } } },
+      "else": { "properties": { "constraints_applied": { "type": "object" }, "preference": { "enum": ["shortest", "clearance"] } } } }
+  ],
+  "$defs": {
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "waypoints": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 2, "maxItems": 30,
+                   "description": "Start first, goal last; straight segments between consecutive waypoints." },
+    "route": {
+      "type": "object",
+      "required": ["id", "rank", "waypoints", "length_m", "min_clearance_m", "validation"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rank": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "waypoints": { "$ref": "#/$defs/waypoints" },
+        "length_m": { "type": "number", "minimum": 0 },
+        "min_clearance_m": { "type": "number", "minimum": 0 },
+        "validation": {
+          "type": "object", "required": ["status", "checks"],
+          "properties": {
+            "status": { "const": "valid" },
+            "checks": {
+              "type": "object",
+              "required": ["obstacle_clearance", "bounds", "altitude", "distance"],
+              "properties": {
+                "obstacle_clearance": { "const": true }, "bounds": { "const": true },
+                "altitude": { "const": true }, "distance": { "const": true } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

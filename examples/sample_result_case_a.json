@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "A",
+  "request": "Find three routes and recommend the shortest.",
+  "status": "ok",
+  "preference": "shortest",
+  "constraints_applied": {
+    "start": [
+      1,
+      5,
+      2
+    ],
+    "goal": [
+      9,
+      5,
+      2
+    ],
+    "max_altitude": 9,
+    "max_distance": 30,
+    "clearance": 0.5,
+    "obstacle_ids": [
+      "O1"
+    ]
+  },
+  "routes": [
+    {
+      "id": "R1",
+      "rank": 1,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.4,
+          7.6,
+          2
+        ],
+        [
+          6.6,
+          7.6,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 10.277,
+      "min_clearance_m": 0.6,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "rank": 2,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.4,
+          2.2,
+          2
+        ],
+        [
+          6.6,
+          2.2,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 10.576,
+      "min_clearance_m": 0.8,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "rank": 3,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.2,
+          5,
+          5.8
+        ],
+        [
+          6.8,
+          5,
+          5.8
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 12.382,
+      "min_clearance_m": 0.8,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    }
+  ],
+  "recommended_route_id": "R1",
+  "rejected_routes": [
+    {
+      "id": "X1",
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    }
+  ],
+  "attempts": 2,
+  "max_attempts": 12,
+  "explanation": "R1 is the shortest of 3 distinct valid routes: 10.277 m with a minimum clearance of 0.6 m (passes the +y side of O1). The direct route X1 was rejected because it goes through O1. EXAMPLE FILE: the numbers are real for these waypoints but this is not the only valid answer."
+}

@@ -1,0 +1,12 @@
+{"timestamp": "2026-12-15T03:52:52.872723+00:00", "event": "session_initialized", "scene_id": "A", "constraints": {"start": [1, 5, 2], "goal": [9, 5, 2], "max_altitude": 9, "max_distance": 30, "clearance": 0.5, "obstacle_ids": ["O1"]}}
+{"timestamp": "2026-12-15T03:52:52.874468+00:00", "event": "tool_call", "tool": "check_feasibility", "arguments": {}}
+{"timestamp": "2026-12-15T03:52:53.843866+00:00", "event": "feasibility_check", "feasible_corridor_exists": true, "shortfall_code": null, "reason": "A connected free-space corridor exists between start and goal."}
+{"timestamp": "2026-12-15T03:52:53.845052+00:00", "event": "tool_call", "tool": "plan_routes", "arguments": {"strategy": "direct"}}
+{"timestamp": "2026-12-15T03:52:53.846825+00:00", "event": "validation_outcome", "attempt": 1, "strategy": "direct", "candidates_generated": 1, "accepted_new": 0, "rejected_invalid": 1, "rejected_non_distinct": 0, "distinct_valid_total": 0}
+{"timestamp": "2026-12-15T03:52:53.848121+00:00", "event": "tool_call", "tool": "plan_routes", "arguments": {"strategy": "shortest"}}
+{"timestamp": "2026-12-15T03:52:53.849113+00:00", "event": "tool_retry", "tool": "plan_routes", "retry": 1, "max_retries": 3, "error": "Simulated transient backend error"}
+{"timestamp": "2026-12-15T03:52:53.929517+00:00", "event": "validation_outcome", "attempt": 2, "strategy": "shortest", "candidates_generated": 2, "accepted_new": 1, "rejected_invalid": 1, "rejected_non_distinct": 0, "distinct_valid_total": 1}
+{"timestamp": "2026-12-15T03:52:53.931355+00:00", "event": "tool_call", "tool": "plan_routes", "arguments": {"strategy": "diversify"}}
+{"timestamp": "2026-12-15T03:52:55.991153+00:00", "event": "validation_outcome", "attempt": 3, "strategy": "diversify", "candidates_generated": 4, "accepted_new": 4, "rejected_invalid": 0, "rejected_non_distinct": 0, "distinct_valid_total": 3}
+{"timestamp": "2026-12-15T03:52:55.992680+00:00", "event": "tool_call", "tool": "finalize_result", "arguments": {"explanation": "Sample run: direct route rejected, transient tool error retried, 3 distinct valid routes ranked."}}
+{"timestamp": "2026-12-15T03:52:56.027060+00:00", "event": "decision_summary", "status": "ok", "recommended_route_id": "R2", "routes_count": 3, "attempts": 3, "explanation": "Sample run: direct route rejected, transient tool error retried, 3 distinct valid routes ranked."}
